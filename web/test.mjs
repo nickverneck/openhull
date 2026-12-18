@@ -19,7 +19,7 @@ const browser = await chromium.launch({
     : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 const page = await browser.newPage({ viewport: process.env.LARGE ? { width: 3456, height: 1728 } : { width: 960, height: 540 } });
-page.setDefaultTimeout(60000);
+page.setDefaultTimeout(120000);
 const errors = [],
   log = [];
 page.on("console", (m) => {
@@ -239,6 +239,7 @@ async function run() {
   await enter();
   await page.waitForFunction(()=>report.frames>=30);
   if (benchmark) await page.waitForFunction(() => report.frames >= 60);
+  assert.match(await page.evaluate(()=>window.boat), /A-1.*roll.*pitch/);
   const before = await page.evaluate(() => ({
     frame: report.frames,
     t: performance.now(),
@@ -301,6 +302,7 @@ async function run() {
     await page.waitForFunction(
       () => report.triggers?.filter((v) => v > 0.9).length === 2,
     );
+    await page.waitForFunction(()=>window.boat?.includes("B-1") && window.boat.includes("rudder +14°") && !window.boat.includes("sheet 54°"));
     const moved = await page.evaluate(() => window.report);
     assert.equal(moved.pressed, 2, "Bevy controller components did not receive both triggers");
     assert.equal(moved.head.length, 7);

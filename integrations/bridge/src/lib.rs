@@ -36,6 +36,7 @@ struct Lab {
     lag: f64,
     horizon: bool,
     orbit: f32,
+    sections: bool,
     message: String,
 }
 impl Lab {
@@ -104,7 +105,8 @@ pub fn run(designer: bool) {
         dirty: true,
         lag: 0.,
         horizon: number("horizon", 1.) != 0.,
-        orbit: 0.9,
+        orbit: -0.96,
+        sections: false,
         message: String::new(),
     })
     .insert_resource(o)
@@ -126,7 +128,7 @@ fn light(mut c: Commands) {
     ));
     c.spawn((
         DirectionalLight {
-            illuminance: 18000.,
+            illuminance: 3400.,
             ..default()
         },
         Transform::from_xyz(-4., 7., 3.).looking_at(Vec3::ZERO, Vec3::Y),
@@ -210,6 +212,11 @@ fn input(
     l.sim.controls.trim = (l.sim.controls.trim + sheet * time.delta_secs_f64()).clamp(-1.5, 1.5);
     #[cfg(not(target_arch = "wasm32"))]
     if l.designer {
+        if keys.just_pressed(KeyW) {
+            l.sections = !l.sections;
+            l.outside = true;
+            l.dirty = true;
+        }
         edit(l, &keys, &o)
     }
 }
@@ -310,7 +317,8 @@ fn view(
     let v = sim.vessel();
     let p = s.pose(v.mass);
     let q = Quat::from_array(p.q.as_quat().to_array());
-    let center = Vec3::from_array(p.p.as_vec3().to_array());
+    let center = Vec3::from_array(p.p.as_vec3().to_array())
+        + if l.sections { Vec3::Y * 2. } else { Vec3::ZERO };
     for (mut t, boat, viewer, sheet, wheel) in &mut parts {
         if boat {
             t.rotation = q;
@@ -319,9 +327,18 @@ fn view(
         if viewer {
             if l.outside {
                 *t = Transform::from_translation(
-                    center + Vec3::new(l.orbit.sin() * 14., 6., l.orbit.cos() * 14.),
+                    center
+                        + Quat::from_rotation_y(l.orbit)
+                            * if l.sections {
+                                Vec3::new(0., 3., 10.)
+                            } else {
+                                Vec3::new(0., 8., 20.)
+                            },
                 )
-                .looking_at(center + Vec3::Y * 2., Vec3::Y)
+                .looking_at(
+                    center + Vec3::Y * if l.sections { 0. } else { 5.9 },
+                    Vec3::Y,
+                )
             } else {
                 t.translation = center + q * Vec3::new(0., 0.92, 3.65);
                 t.rotation = if l.horizon {

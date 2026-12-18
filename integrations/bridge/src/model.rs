@@ -30,7 +30,10 @@ pub(super) fn rebuild(
     );
     let v = lab.sim.vessel();
     let d = &v.design;
-    let hull = d.build(Resolution::STUDY).unwrap().mesh;
+    let Ok(detail) = d.build(Resolution::STUDY) else {
+        return;
+    };
+    let hull = detail.mesh;
     let root = c
         .spawn((Boat, Transform::default(), Visibility::default()))
         .id();
@@ -61,7 +64,7 @@ pub(super) fn rebuild(
         bucket.extend(pts.map(|p| p.as_vec3().to_array()))
     }
     for (p, mat) in [(deck, wood.clone()), (sides, navy.clone())] {
-        if !p.is_empty() {
+        if !lab.sections && !p.is_empty() {
             c.spawn((
                 Mesh3d(meshes.add(triangles(p))),
                 MeshMaterial3d(mat),
@@ -98,6 +101,46 @@ pub(super) fn rebuild(
             )
         }
     };
+    if lab.sections {
+        let point = |p: V| Vec3::from_array(p.as_vec3().to_array());
+        for h in &d.hulls {
+            let r = Resolution::LIVE;
+            let m = h.mesh(r).unwrap();
+            let count = r.bilge * 2 + 3;
+            let mut previous: Option<[Vec3; 2]> = None;
+            for ring in m.vertices.chunks_exact(count) {
+                for i in 0..count {
+                    let a = ring[i];
+                    let b = ring[(i + 1) % count];
+                    line(
+                        &mut c,
+                        point(a),
+                        point(b),
+                        0.014,
+                        if a.y + b.y < 0. { &teal } else { &white },
+                    );
+                }
+                let ends = [point(ring[1]), point(ring[count - 2])];
+                if let Some([a, b]) = previous {
+                    line(&mut c, a, ends[0], 0.025, &orange);
+                    line(&mut c, b, ends[1], 0.025, &orange);
+                }
+                previous = Some(ends);
+            }
+        }
+        for (p, mat) in [
+            (v.mass.cg, orange),
+            (eq.pose.q.inverse() * (eq.cb - eq.pose.p), teal),
+        ] {
+            c.spawn((
+                Mesh3d(meshes.add(Sphere::new(0.07))),
+                MeshMaterial3d(mat),
+                Transform::from_translation(point(p)),
+                ChildOf(root),
+            ));
+        }
+        return;
+    }
     let (lo, hi) = hull.bounds();
     let half = hi.x.max(-lo.x) as f32;
     if d.hulls.len() > 1 {
