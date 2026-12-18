@@ -40,3 +40,5 @@ mod design;
 pub use design::*;
 mod forces;
 pub use forces::*;
+mod simulation;
+pub use simulation::*;
