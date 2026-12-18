@@ -35,6 +35,7 @@ let mut h=Hull::yacht(length,beam,draft,0.7,0.);
 h.exponent=exponent;
 let m=h.mesh(Resolution::LIVE).unwrap();
 prop_assert!(m.validate().unwrap()>0.);
+prop_assert!(m.submerged(Pose::default()).buoyancy_center().unwrap().x.abs()<1e-10);
 let (a,b)=m.bounds();
 prop_assert!((a.x+b.x).abs()<1e-10);
 }}

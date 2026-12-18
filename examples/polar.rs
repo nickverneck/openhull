@@ -2,7 +2,7 @@ use naval_sdk::*;
 fn main() {
     let d = Design::monohull();
     println!(
-        "wind,twa,sheet_deg,speed,vmg_upwind,leeway_deg,heel_deg,rudder_deg,force_error_N,moment_error_Nm"
+        "wind,twa,sheet_deg,speed,vmg_upwind,leeway_deg,heel_deg,rudder_deg,force_error_N,moment_error_Nm,status"
     );
     for ws in [4., 6., 8.] {
         for angle in (30..=180).step_by(10) {
@@ -13,7 +13,7 @@ fn main() {
                 Ok(p) => {
                     let w = p.forces.total();
                     println!(
-                        "{ws},{angle},{:.3},{:.5},{:.5},{:.5},{:.5},{:.5},{:.6},{:.6}",
+                        "{ws},{angle},{:.3},{:.5},{:.5},{:.5},{:.5},{:.5},{:.6},{:.6},ok",
                         sheet.to_degrees(),
                         p.velocity.length(),
                         -p.velocity.dot(wind) / ws,
@@ -24,7 +24,7 @@ fn main() {
                         w.torque.length()
                     );
                 }
-                Err(e) => eprintln!("{ws} m/s {angle} deg {e:?}"),
+                Err(e) => println!("{ws},{angle},{:.3},,,,,,,,{e:?}", sheet.to_degrees()),
             }
         }
     }

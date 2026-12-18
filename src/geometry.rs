@@ -132,7 +132,13 @@ impl Mesh {
             for k in 0..n {
                 let a = i + k;
                 let b = i + (k + 1) % n;
-                m.faces.extend([[a, b, b + n], [a, b + n, a + n]]);
+                // Mirror the diagonal across the keel. A uniform diagonal biases
+                // the center of buoyancy of a symmetric, twisted loft.
+                if k < n / 2 {
+                    m.faces.extend([[a, b, b + n], [a, b + n, a + n]]);
+                } else {
+                    m.faces.extend([[a, b, a + n], [b, b + n, a + n]]);
+                }
             }
         }
         for i in [0, end] {
@@ -166,7 +172,7 @@ impl Mesh {
     }
     /// Directed edge pairing, connected vertex fans, feature floor and orientation.
     pub fn validate(&self) -> Result<f64> {
-        let mut edges = HashMap::new();
+        let mut edges = HashMap::with_capacity(self.faces.len() * 3);
         let mut degree = vec![0; self.vertices.len()];
         let mut vol = 0.;
         for &f in &self.faces {
@@ -192,7 +198,12 @@ impl Mesh {
         if !vol.is_finite() || vol <= 0. || degree.contains(&0) {
             return Err(Error::BadMesh);
         }
+        let mut seen = vec![false; degree.len()];
         for &(s, t) in edges.keys() {
+            if seen[s] {
+                continue;
+            }
+            seen[s] = true;
             let mut u = t;
             for j in 1..=degree[s] {
                 u = *edges.get(&(s, u)).ok_or(Error::BadMesh)?;

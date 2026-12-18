@@ -87,3 +87,10 @@ fn live_resolution() {
         assert_eq!(a.mass.inertia, b.mass.inertia);
     }
 }
+#[cfg(feature = "vpp")]
+#[test]
+fn steady_residual() {
+    let p = vpp::solve(&Design::monohull(), V::X * 6., 0.91).unwrap();
+    let w = p.forces.total();
+    assert!(p.forward > 0. && w.force.length() < 0.01 && w.torque.length() < 0.11);
+}
