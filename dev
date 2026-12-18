@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+case ${1:-help} in
+native|designer)
+  bin=naval-xr
+  if [[ $1 == designer ]]; then bin=vessel-designer; fi
+  exec cargo run --locked --release --manifest-path integrations/Cargo.toml --bin "$bin";;
+web|package)
+  cargo build --locked --manifest-path integrations/Cargo.toml --target wasm32-unknown-unknown --release --bin naval-xr
+  python3 stage_web.py
+  wasm-bindgen --target web --out-dir web/pkg "${CARGO_TARGET_DIR:-integrations/target}/wasm32-unknown-unknown/release/naval-xr.wasm"
+  if [[ $1 == package ]]; then
+    mkdir -p dist/pkg
+    cp LICENSE-* NOTICE.md web/index.html dist/
+    sed '/import(".\/emulate.js")/d;s/embedded:params.has("iwer")/embedded:false/' web/boot.js >dist/boot.js
+    cp -r web/pkg/{xr,naval-xr.js,naval-xr_bg.wasm} dist/pkg/
+  fi;;
+serve) exec python3 serve.py;;
+lan)
+  export HOST=${HOST:-$(ip -4 route get 1.1.1.1 | awk '{print $7;exit}')} PORT=${PORT:-8445}
+  if [[ -z ${CERT:-} && -z ${KEY:-} ]]; then
+    [[ "$HOST" =~ ^[0-9.]+$ ]] || exit 1
+    d=".tls/$HOST"
+    if [[ ! -e "$d/server.pem" ]]; then
+      umask 077
+      mkdir -p "$d"
+      (
+        cd "$d"
+        trap 'rm -f root.key' EXIT
+        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 -subj "/CN=Naval SDK local test $HOST" -addext basicConstraints=critical,CA:TRUE,pathlen:0 -addext keyUsage=critical,keyCertSign -keyout root.key -out root.crt
+        openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj "/CN=$HOST" -keyout server.key -out server.csr
+        printf 'subjectAltName=IP:%s\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' "$HOST" >extensions
+        openssl x509 -req -in server.csr -CA root.crt -CAkey root.key -days 29 -extfile extensions -out server.pem
+      )
+    fi
+    export CERT="$d/server.pem" KEY="$d/server.key"
+    echo "Test trust anchor $d/root.crt"
+    openssl x509 -in "$d/root.crt" -noout -sha256 -fingerprint
+  fi
+  exec python3 serve.py;;
+smoke) npm --prefix web test -- --smoke;;
+xr) npm --prefix web test;;
+benchmark) npm --prefix web test -- --benchmark;;
+validate)
+ cargo test --locked --workspace
+ cargo test --release --locked --manifest-path integrations/Cargo.toml -p naval-okeanous
+ cargo build --locked --target wasm32-unknown-unknown --lib;;
+*) echo './dev native | designer | web | serve | smoke | xr | benchmark | package | lan | validate';;
+esac
