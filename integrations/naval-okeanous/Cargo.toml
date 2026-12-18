@@ -7,3 +7,9 @@ publish=false
 [dependencies]
 naval-sdk.workspace=true
 okeanous.workspace=true
+[features]
+openfoam=["okeanous/openfoam"]
+
+[[example]]
+name="foam"
+required-features=["openfoam"]

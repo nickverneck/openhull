@@ -1,0 +1,15 @@
+
+running 2 tests
+sphere=false n=32 V=3.1214451522580537 rel_err=0.006413148855793693
+test barge ... ok
+sphere=false n=64 V=3.136548490545941 rel_err=0.0016056069643810567
+sphere=false n=128 V=3.1403311569547507 rel_err=0.0004015468503215658
+sphere=false n=256 V=3.1412772509327374 rel_err=0.0001003957838694447
+sphere=true n=32 V=2.0609962458922584 rel_err=0.015946779317222992
+sphere=true n=64 V=2.0860042863222725 rel_err=0.004006319562786853
+sphere=true n=128 V=2.0922948210429384 rel_err=0.0010028104763313284
+sphere=true n=256 V=2.0938698708396757 rel_err=0.0002507795940314139
+test cylinder_sphere_converge ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

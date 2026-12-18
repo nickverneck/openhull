@@ -1,0 +1,1 @@
+n=2048 accepted=978 promoted=104 refined=104 final=84 seconds=0.2667 designs/s=7677.7

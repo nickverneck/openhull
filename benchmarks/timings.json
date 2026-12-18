@@ -1,0 +1,17 @@
+{
+  "xrIntervalsMs": {
+    "count": 30,
+    "median": 183.9,
+    "p95": 407.7,
+    "p99": 1418.6
+  },
+  "cpuMs": 17.164999998609225,
+  "gpuMs": 182.509236,
+  "gpuPollsMs": [
+    182.509236
+  ],
+  "frames": 60,
+  "nominalHz": 90,
+  "fps": 4.544439223889691,
+  "estimatedMissed": 1115
+}
