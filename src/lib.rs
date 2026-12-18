@@ -42,3 +42,5 @@ mod forces;
 pub use forces::*;
 mod simulation;
 pub use simulation::*;
+#[cfg(feature = "vpp")]
+pub mod vpp;

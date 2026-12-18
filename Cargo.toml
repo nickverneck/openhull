@@ -17,3 +17,16 @@ serde_json={version="1",features=["float_roundtrip"]}
 [target.'cfg(not(target_arch="wasm32"))'.dev-dependencies]
 proptest="1.12"
 rayon="1.12"
+
+[features]
+vpp=["dep:nalgebra"]
+
+[dependencies.nalgebra]
+version="=0.35.0"
+default-features=false
+features=["std"]
+optional=true
+
+[[example]]
+name="polar"
+required-features=["vpp"]
