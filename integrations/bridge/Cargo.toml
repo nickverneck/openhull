@@ -1,0 +1,18 @@
+[package]
+name="naval-bridge"
+edition="2024"
+version="0.1.0"
+license="MIT OR Apache-2.0"
+publish=false
+[dependencies]
+naval-sdk.workspace=true
+naval-okeanous={path="../naval-okeanous"}
+okeanous.workspace=true
+okeanous-bevy={path="../../../okeanous/crates/okeanous-bevy"}
+bevy.workspace=true
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+bevy = { workspace=true, features=["bevy_log","bevy_winit","x11","multi_threaded"] }
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy_wxr = { git = "https://github.com/nickverneck/bevy_oxr.git", rev = "890e5faafc80789cfa264511290ce2c6eb981717" }
+js-sys = "0.3"
+wasm-bindgen = "=0.2.130"

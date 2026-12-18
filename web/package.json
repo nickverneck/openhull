@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.mjs",
+    "bridge": "iwer-bridge serve"
+  },
+  "devDependencies": {
+    "@iwer/extension-bridge": "2.9.2",
+    "iwer": "2.9.2",
+    "playwright": "1.66.0"
+  },
+  "overrides": {
+    "@iwer/extension-bridge": {
+      "zod": "4.6.6"
+    }
+  }
+}

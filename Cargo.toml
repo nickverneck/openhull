@@ -1,0 +1,19 @@
+[package]
+name="naval-sdk"
+edition="2024"
+version="0.1.0-alpha.1"
+license="MIT OR Apache-2.0"
+publish=false
+
+[workspace]
+resolver="3"
+exclude=["integrations"]
+
+[dependencies]
+glam={ version="=0.33.12", features=["serde"] }
+serde={version="1",features=["derive"]}
+serde_json={version="1",features=["float_roundtrip"]}
+
+[target.'cfg(not(target_arch="wasm32"))'.dev-dependencies]
+proptest="1.12"
+rayon="1.12"

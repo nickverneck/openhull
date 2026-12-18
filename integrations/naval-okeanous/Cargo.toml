@@ -1,0 +1,9 @@
+[package]
+name="naval-okeanous"
+edition="2024"
+version="0.1.0"
+license="MIT OR Apache-2.0"
+publish=false
+[dependencies]
+naval-sdk.workspace=true
+okeanous.workspace=true

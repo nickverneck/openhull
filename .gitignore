@@ -1,0 +1,10 @@
+target/
+.tls/
+web/{pkg,artifacts,node_modules}/
+web/pkg/
+web/artifacts/
+web/node_modules/
+dist/
+.venv/
+/output/
+target*.log

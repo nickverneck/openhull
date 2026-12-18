@@ -1,0 +1,11 @@
+[workspace]
+members=["bridge","naval-okeanous"]
+resolver="3"
+[workspace.dependencies]
+naval-sdk={path=".."}
+okeanous={path="../../okeanous/crates/okeanous"}
+bevy={version="=0.20.1",default-features=false,features=["bevy_pbr","png","bevy_gltf"]}
+[profile.dev]
+debug=0
+[profile.release]
+opt-level="s"
