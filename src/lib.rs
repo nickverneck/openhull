@@ -34,3 +34,5 @@ impl Pose {
         self.p.is_finite() && self.q.is_normalized()
     }
 }
+mod hydro;
+pub use hydro::*;
