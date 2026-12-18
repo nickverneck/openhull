@@ -39,3 +39,21 @@ prop_assert!(m.submerged(Pose::default()).buoyancy_center().unwrap().x.abs()<1e-
 let (a,b)=m.bounds();
 prop_assert!((a.x+b.x).abs()<1e-10);
 }}
+#[test]
+fn crossed_station_rejected() {
+    let ring = |z| {
+        [(-1., -1.), (1., 1.), (1., -1.), (-1., 1.)]
+            .map(|(x, y)| V::new(x, y, z))
+            .to_vec()
+    };
+    assert!(Mesh::loft(&[ring(-1.), ring(1.)]).is_err())
+}
+#[test]
+fn pareto_tradeoffs() {
+    use naval_sdk::experiment::pareto;
+    assert_eq!(
+        pareto(&[[1., 1.], [2., 2.], [0., 3.], [1., 1.]]).unwrap(),
+        [0, 2, 3]
+    );
+    assert!(pareto(&[[f64::NAN]]).is_err());
+}

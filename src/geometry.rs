@@ -104,6 +104,10 @@ impl Hull {
             }
         }
         let mut m = Mesh::loft(&rings)?;
+        let width = rings[0].len();
+        m.deck_edge = (0..rings.len())
+            .flat_map(|j| [j * width, j * width + width - 1])
+            .collect();
         for v in &mut m.vertices {
             *v = self.pose.point(*v)
         }
@@ -115,6 +119,7 @@ impl Hull {
 pub struct Mesh {
     pub vertices: Vec<V>,
     pub faces: Vec<[usize; 3]>,
+    pub deck_edge: Vec<usize>,
 }
 impl Mesh {
     /// Equal-sized CCW rings in increasing Z, star-shaped about each end ring mean.
@@ -123,9 +128,34 @@ impl Mesh {
         if n < 3 || rings.len() < 2 || rings.iter().any(|r| r.len() != n) {
             return Err(Error::BadMesh);
         }
+        // Strictly ordered station planes cannot fold back along Z. Each
+        // polygon must make one positive turn around its cap center.
+        let mut last = f64::NEG_INFINITY;
+        for ring in rings {
+            let z = ring[0].z;
+            if z <= last || ring.iter().any(|p| !p.is_finite() || p.z != z) {
+                return Err(Error::BadMesh);
+            }
+            last = z;
+            let center = ring.iter().copied().sum::<V>() / n as f64;
+            let mut turn = 0.;
+            for j in 0..n {
+                let a = ring[j] - center;
+                let b = ring[(j + 1) % n] - center;
+                let cross = a.cross(b).z;
+                if cross <= 0. {
+                    return Err(Error::BadMesh);
+                }
+                turn += cross.atan2(a.dot(b));
+            }
+            if (turn - std::f64::consts::TAU).abs() > 1e-7 {
+                return Err(Error::BadMesh);
+            }
+        }
         let mut m = Self {
             vertices: rings.concat(),
             faces: vec![],
+            deck_edge: vec![],
         };
         let end = (rings.len() - 1) * n;
         for i in (0..end).step_by(n) {
@@ -158,11 +188,13 @@ impl Mesh {
         if size.min_element() <= 0. {
             return Err(Error::BadMesh);
         }
-        Self::loft(&[-1., 1.].map(|z| {
+        let mut m = Self::loft(&[-1., 1.].map(|z| {
             [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)]
                 .map(|(x, y)| V::new(x, y, z) * size / 2.)
                 .to_vec()
-        }))
+        }))?;
+        m.deck_edge = vec![2, 3, 6, 7];
+        Ok(m)
     }
     pub fn bounds(&self) -> (V, V) {
         self.vertices.iter().fold(
@@ -244,6 +276,8 @@ impl Mesh {
             }
             boxes.push((lo, hi));
             let offset = m.vertices.len();
+            m.deck_edge
+                .extend(part.deck_edge.iter().map(|i| i + offset));
             m.vertices.extend(part.vertices);
             m.faces
                 .extend(part.faces.iter().map(|f| f.map(|i| i + offset)));

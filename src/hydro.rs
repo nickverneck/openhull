@@ -84,6 +84,7 @@ pub struct Equilibrium {
     pub heel: f64,
     pub trim: f64,
     pub draft: f64,
+    /// Lowest deck edge height. Falls back to highest point on unmarked meshes.
     pub freeboard: f64,
     pub submerged: Submerged,
     pub displaced_kg: f64,
@@ -140,7 +141,12 @@ impl Statics<'_> {
                     heel,
                     trim,
                     draft: -bottom - y,
-                    freeboard: top + y,
+                    freeboard: self
+                        .mesh
+                        .deck_edge
+                        .iter()
+                        .map(|&i| pose.point(self.mesh.vertices[i]).y)
+                        .fold(top + y, f64::min),
                     submerged,
                     displaced_kg: submerged.volume * self.density,
                     cb,

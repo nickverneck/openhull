@@ -10,6 +10,7 @@ pub use mass::*;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Error {
     InvalidDesign,
+    Constraint,
     BadMesh,
     Overlap,
     InvalidMass,
@@ -42,5 +43,12 @@ mod forces;
 pub use forces::*;
 mod simulation;
 pub use simulation::*;
+pub mod experiment;
 #[cfg(feature = "vpp")]
 pub mod vpp;
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl std::error::Error for Error {}
