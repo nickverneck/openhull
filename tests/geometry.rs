@@ -57,3 +57,15 @@ fn pareto_tradeoffs() {
     );
     assert!(pareto(&[[f64::NAN]]).is_err());
 }
+#[test]
+fn positive_signed_volume_does_not_seal_an_open_face() {
+    let triangle = Mesh {
+        vertices: vec![V::X, V::Y, V::Z],
+        faces: vec![[0, 1, 2]],
+        deck_edge: vec![],
+    };
+    assert!(matches!(triangle.validate(), Err(Error::BadMesh)));
+    let mut box_mesh = Mesh::cuboid(V::ONE).unwrap();
+    box_mesh.faces.pop();
+    assert!(box_mesh.validate().is_err());
+}

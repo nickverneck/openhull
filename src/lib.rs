@@ -1,5 +1,17 @@
 //! Vessel geometry and mechanics in SI. Right handed, +X starboard, +Y up, -Z bow.
 //! Body origin at design waterline, rotations map body to world.
+//!
+//! ```
+//! use naval_sdk::{Conditions, Design, Resolution, Simulation, V};
+//! let vessel = Design::monohull().build(Resolution::LIVE)?;
+//! let sea = Conditions {wind: V::X*6., ..Default::default()};
+//! let equilibrium = vessel.statics(sea.density).solve()?;
+//! assert!(equilibrium.gm_t>0.);
+//! let mut sim=Simulation::new(vessel,&sea)?;
+//! let loads=sim.step(&sea,0.01)?;
+//! assert!(loads.pressure.force.y>0.);
+//! # Ok::<(),naval_sdk::Error>(())
+//! ```
 pub use glam::{DMat3 as Mat, DQuat as Rot, DVec3 as V};
 use serde::{Deserialize, Serialize};
 mod geometry;

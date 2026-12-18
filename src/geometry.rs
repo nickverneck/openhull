@@ -246,6 +246,10 @@ impl Mesh {
                     break;
                 }
             }
+            // A boundary chain can consume the entire degree without closing.
+            if u != t {
+                return Err(Error::BadMesh);
+            }
         }
         Ok(vol)
     }

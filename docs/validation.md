@@ -4,8 +4,8 @@ Local run on 2026-12-18. Use `./dev validate` for all-feature SDK tests, a real 
 
 | Evidence | Observed checks |
 |---|---|
-| Geometry and mass | Analytical box volume, rotated inertia, displaced loads, overlap and crossed-ring rejection. 48 generated section combinations check topology and transverse symmetry |
-| Flat hydrostatics | 41,000 kg box in 1025 kg/m³ water, draft 1 m, CB y −0.5 m, wetted 68 m², GM_T 5/6 m, GM_L 47/6 m. Off-center load and overload tests |
+| Geometry and mass | Analytical box volume, rotated inertia, displaced loads, overlap, open boundary and crossed-ring rejection. 48 generated section combinations check topology and transverse symmetry |
+| Flat hydrostatics | 41,000 kg box in 1025 kg/m³ water, draft 1 m, CB y −0.5 m, wetted 68 m², GM_T 5/6 m, GM_L 47/6 m. Off-center load, overload, twin waterplane inertia and inclined deck clearance tests |
 | Inclination | Wall-sided GZ at −0.2, 0.01 and 0.18 rad. Static moment checks. Triangular pressure integration agrees with displaced volume force and moment within 1e−7 N and N m at three roll settings |
 | Curved shapes | Four polygon refinements. At 256 segments, relative half-cylinder volume error 0.0100% and hemisphere error 0.0251%. See [raw convergence](../validation/numerics.txt) |
 | Physics mesh | Three references within 1.2% of study volume at fixed waterline, 1% of GM at equal mass and identical inertia. These bounds apply to the examples only |
@@ -25,3 +25,5 @@ Planar polynomial integrals use near-roundoff absolute tolerances at these scale
 ## Experimental evidence still needed
 
 [TU Delft's dataset listing](https://research.tudelft.nl/en/datasets/data-underlying-the-publication-data-driven-models-for-yacht-hull/) identifies yacht model resistance and geometry descriptors. Verify original files, license, units, loading and component definitions before reuse. The [Wigley parabolic benchmark](https://eventos.upm.es/_files/_event/_59094/_editorFiles/file/EHF2021.pdf#page=53) offers an independent analytic target. Series 60, KCS, DTMB and public sailing polars have no verified local reference set. No benchmark dataset was imported. Large-ship validation would not establish yacht applicability.
+
+The portable CI workflow runs formatting, Clippy, all-feature tests and a WASM build on a fresh checkout. These commands were exercised locally. The hosted workflow has not run. The local adapter tests also need the sibling Okeanous checkout.

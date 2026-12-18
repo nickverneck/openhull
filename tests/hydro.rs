@@ -76,3 +76,32 @@ fn cylinder_sphere_converge() {
         assert!(last < 0.001)
     }
 }
+#[test]
+fn separated_waterplanes_and_deck_clearance() {
+    let single = Mesh::cuboid(V::new(1., 2., 8.)).unwrap();
+    let mut twin = Mesh::default();
+    for x in [-2., 2.] {
+        let n = twin.vertices.len();
+        twin.vertices
+            .extend(single.vertices.iter().map(|&v| v + x * V::X));
+        twin.faces
+            .extend(single.faces.iter().map(|f| f.map(|i| i + n)));
+        twin.deck_edge
+            .extend(single.deck_edge.iter().map(|i| n + i));
+    }
+    let mass = Mass::assemble(&[Load::new("bridge", 16400., V::ONE, V::ZERO)]).unwrap();
+    let statics = Statics {
+        mesh: &twin,
+        mass,
+        density: 1025.,
+    };
+    let e = statics.solve().unwrap();
+    near(e.submerged.area, 16., 1e-10);
+    near(e.gm_t, 4. + 1. / 12. - 0.5, 1e-10);
+    let h = 0.12f64;
+    near(
+        statics.at(h, 0.).unwrap().freeboard,
+        h.cos() - 2.5 * h.sin(),
+        1e-10,
+    );
+}
