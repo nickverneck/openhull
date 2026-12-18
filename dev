@@ -42,9 +42,12 @@ lan)
 smoke) npm --prefix web test -- --smoke;;
 xr) npm --prefix web test;;
 benchmark) npm --prefix web test -- --benchmark;;
+measure) exec cargo run --locked --release --manifest-path integrations/Cargo.toml --example measure;;
+search) exec cargo run --locked --release --example generate -- "${2:-2048}";;
+lab) shift; exec cargo run --locked --release --example naval_lab -- "$@";;
 validate)
- cargo test --locked --workspace
+ cargo test --locked --workspace --all-features
  cargo test --release --locked --manifest-path integrations/Cargo.toml -p naval-okeanous
  cargo build --locked --target wasm32-unknown-unknown --lib;;
-*) echo './dev native | designer | web | serve | smoke | xr | benchmark | package | lan | validate';;
+*) echo './dev native | designer | web | serve | smoke | xr | benchmark | measure | search | lab | package | lan | validate';;
 esac

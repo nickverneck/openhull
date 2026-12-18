@@ -35,6 +35,8 @@ struct Lab {
     dirty: bool,
     lag: f64,
     horizon: bool,
+    anchor: Vec3,
+    dt: f64,
     orbit: f32,
     sections: bool,
     message: String,
@@ -104,6 +106,8 @@ pub fn run(designer: bool) {
         paused: designer,
         dirty: true,
         lag: 0.,
+        anchor: Vec3::ZERO,
+        dt: 1. / number("physics", 100.).clamp(50., 200.),
         horizon: number("horizon", 1.) != 0.,
         orbit: -0.96,
         sections: false,
@@ -179,6 +183,10 @@ fn input(
         }
         if tracking.immersive {
             l.outside = false;
+            switch = false;
+            if reset && let Some(head) = tracking.head {
+                l.anchor = Vec3::new(head.position.x, 0., head.position.z);
+            }
             helm = 0.;
             for i in tracking.inputs.iter().filter(|i| i.tracked) {
                 let stick = i.axes.thumbstick;
@@ -190,6 +198,10 @@ fn input(
                 }
             }
         }
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !tracking.immersive {
+        l.anchor = Vec3::ZERO;
     }
     if switch {
         l.outside = !l.outside
@@ -205,7 +217,7 @@ fn input(
         l.preset = (l.preset + 1) % 3;
         l.change(preset(l.preset), &o)
     }
-    if reset {
+    if reset && !change {
         l.change(l.sim.vessel().design.clone(), &o)
     }
     l.sim.controls.rudder = helm;
@@ -281,7 +293,7 @@ fn motion(
     keys: Res<ButtonInput<KeyCode>>,
 ) {
     let l = &mut *lab;
-    let dt = 1. / 100.;
+    let dt = l.dt;
     if !l.paused {
         l.lag += time.delta_secs_f64().min(0.08)
     } else if keys.just_pressed(KeyCode::KeyP) {
@@ -345,7 +357,9 @@ fn view(
                     Quat::from_rotation_y(q.to_euler(EulerRot::YXZ).0)
                 } else {
                     q
-                }
+                };
+                let offset = t.rotation * l.anchor;
+                t.translation -= offset;
             }
         }
         if sheet {

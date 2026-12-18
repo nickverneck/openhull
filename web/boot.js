@@ -53,5 +53,6 @@ setInterval(()=>{
   const a=window.boat;
   if(!a)return;
   report.vessel=a;
+  const selected="ABC".indexOf(a[0]);if(selected>=0 && document.activeElement!==$("#preset"))$("#preset").value=String(selected);
   $("#telemetry").textContent=a;
 },200);

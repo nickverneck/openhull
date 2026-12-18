@@ -8,8 +8,8 @@ h1{font-size:24px;font-weight:550;letter-spacing:-1px} small,#status,summary,lab
 canvas{width:100%;background:#0a2633;display:block;aspect-ratio:16/9;margin:14px 0;border-radius:10px}
 button,select{color:inherit;font:inherit;background:#143341;border:1px solid #285160;border-radius:7px;padding:9px 15px;cursor:pointer}
 select{font-size:14px;margin-left:6px}button:disabled{opacity:.36;cursor:default}#enter{background:#72e7cb;color:#062529;border-color:transparent;font-weight:bold}
-footer{justify-content:space-between;margin:18px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}output{color:#72e7cb}
-@media (max-height:700px) and (min-width:740px){body{padding:4px 0}h1{margin:5px 0}canvas{width:auto;height:calc(100vh - 182px);max-width:100%;object-fit:contain;margin:8px auto}footer{margin:8px 0}nav{justify-content:center}}
+#telemetry{font:13px monospace;color:#f2d49d}footer{justify-content:space-between;margin:18px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}output{color:#72e7cb}
+@media (max-height:700px) and (min-width:740px){body{padding:4px 0}h1{margin:5px 0}canvas{width:auto;height:calc(100vh - 260px);max-width:100%;object-fit:contain;margin:8px auto}footer{margin:8px 0}nav{justify-content:center}}
 </style>
 <header><h1>Naval SDK &nbsp; <small>SEA TRIAL &nbsp; / &nbsp; 01</small></h1><span id="status">Preparing WebGL2…</span></header>
 <canvas data-raw-handle="1" width="960" height="540"></canvas>
@@ -17,6 +17,6 @@ footer{justify-content:space-between;margin:18px 0}pre{white-space:pre-wrap;over
 <label>Vessel<select id="preset"><option value="0">Monohull</option><option value="1">Catamaran</option><option value="2">Trimaran</option></select></label>
 <label>Grid<select id="cells"><option>80</option><option>144</option><option>208</option><option>256</option></select></label>
 <button id="save">Save report</button></nav>
-<footer><small>Left stick ↕ sheet · Right stick ↔ rudder · Left trigger cycles hulls · Right resets</small><output></output></footer>
+<footer><small>Left stick ↕ sheet · Right stick ↔ rudder · Left trigger cycles hulls · Right resets and recenters</small><output></output></footer>
 <p id="telemetry"></p><label>Sheet <input id="sheet" type="range" min="-85" max="85" value="54"></label> <label>Rudder <input id="helm" type="range" min="-30" max="30" value="0"></label> <button id="view">Switch view</button> <button id="reset">Reset</button><details><summary>Session diagnostics</summary><pre></pre></details>
 <script type="module" src="boot.js"></script></html>
